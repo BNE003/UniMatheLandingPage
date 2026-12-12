@@ -1,6 +1,17 @@
 (function () {
   'use strict';
 
+  // 0) Android-Besucher: Buttons (führen über /go zu Google Play) passend beschriften.
+  if (/android/i.test(navigator.userAgent || '')) {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue.indexOf('Im App Store laden') !== -1) {
+        node.nodeValue = node.nodeValue.replace('Im App Store laden', 'Bei Google Play laden');
+      }
+    }
+  }
+
   // 1) Mobile-Illustrationen auf schmalen Geräten (z. B. iPhone SE, 320–375 px) proportional verkleinern.
   var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene[data-w]'));
   function fitScenes() {

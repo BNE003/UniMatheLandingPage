@@ -56,6 +56,7 @@
 }
 .go-text { margin: 0 0 22px; font-size: 16px; line-height: 1.45; color: #D3DCEE; }
 .go-note { margin: 14px 0 0; align-self: center; font-size: 13px; font-weight: 600; color: #B9C5DE; text-align: center; }
+.go-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 .go-btn {
   align-self: stretch;
