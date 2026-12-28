@@ -4,14 +4,18 @@
  * und z. B. das Tutorial in Instagram nicht kurz aufblitzt.
  *
  * Erkennung nur über den User-Agent (kein Referrer nötig) – Best Effort.
- * Reihenfolge: ?help=1 → Android ohne App → Instagram → andere In-App-Browser → normaler Browser.
+ * Reihenfolge: Android ohne App → Hilfe (/go/hilfe, ?help=1) → /go/android → Instagram → andere In-App-Browser → normaler Browser.
  */
 (function () {
   'use strict';
 
   var stores = window.UNIMATHE_STORES || {};
   var ua = navigator.userAgent || '';
-  var helpMode = /(?:^|[?&])help=1(?:&|$)/.test(location.search);
+  // /go/<name>: eigener Pfad je Button/Kanal, damit Vercel Analytics sie getrennt zählt (siehe README).
+  // Besondere Bedeutung haben nur „hilfe“ und „android“, alle anderen verhalten sich wie /go.
+  var source = (location.pathname.match(/^\/go\/([^\/]+)/) || [])[1] || '';
+  var helpMode = source === 'hilfe' || /(?:^|[?&])help=1(?:&|$)/.test(location.search);
+  var forceAndroid = source === 'android' && !!stores.android; // Link „bei Google Play“
 
   // Instagram (iOS: "… Instagram 330.0.0.0 (iPhone15,2; iOS 17_4; …)", Android: "… Instagram 330.0.0.0 Android (…)")
   var isInstagram = /\binstagram\b/i.test(ua);
@@ -24,7 +28,7 @@
   var isIOS = /iphone|ipad|ipod/i.test(ua) || isIPadOS;
   var isAndroid = /android/i.test(ua);
 
-  var platform = isIOS ? 'ios' : isAndroid ? 'android' : 'desktop';
+  var platform = forceAndroid ? 'android' : isIOS ? 'ios' : isAndroid ? 'android' : 'desktop';
   var storeUrl = platform === 'android' ? stores.android : stores.ios; // Desktop → App-Store-Webseite
 
   var view;
@@ -32,6 +36,8 @@
     view = 'android';     // noch keine Android-App
   } else if (helpMode) {
     view = 'guide';       // Hilfe-Modus: immer Tutorial, keine Weiterleitung
+  } else if (forceAndroid) {
+    view = 'redirect';    // Google Play ausdrücklich gewählt → immer direkt weiter
   } else if (isInstagram) {
     view = 'instagram';   // kompakte Seite mit Button (vor der allgemeinen In-App-Regel)
   } else if (isTikTok || isOtherInApp) {

@@ -3,7 +3,7 @@
  * zeigt in Instagram eine kompakte Seite mit App-Store-Button und in TikTok & Co. eine Anleitung.
  *
  * Store-Links: /assets/js/store-config.js · Erkennung: /assets/js/go-detect.js
- * Erkennung des In-App-Browsers ist Best Effort (User-Agent). Mit /go?help=1
+ * Erkennung des In-App-Browsers ist Best Effort (User-Agent). Mit /go/hilfe (oder /go?help=1)
  * wird immer die Anleitung angezeigt und nie automatisch weitergeleitet.
  */
 (function () {
@@ -40,8 +40,7 @@
   show(view);
 
   if (view === 'redirect') {
-    // replace() statt href: der Zurück-Button führt nicht wieder auf /go
-    location.replace(storeUrl);
+    redirectAfterCount(storeUrl);
   }
 
   // --- Link kopieren ----------------------------------------------------------
@@ -49,7 +48,7 @@
   var copyLabel = document.querySelector('[data-copy-label]');
   if (copyBtn) {
     copyBtn.addEventListener('click', function () {
-      var link = location.origin + '/go';
+      var link = location.origin + '/go/kopiert';
       var done = function () {
         if (copyLabel) copyLabel.textContent = 'Link kopiert – jetzt in Safari einfügen';
         setTimeout(function () { if (copyLabel) copyLabel.textContent = 'Link kopieren'; }, 3500);
@@ -62,6 +61,23 @@
         copyLabel.textContent = link;
       }
     });
+  }
+
+  // Erst weiterleiten, wenn Vercel Analytics den Aufruf abgeschickt hat (keepalive, übersteht den
+  // Seitenwechsel). Höchstens 600 ms warten; bei Adblockern (error) sofort weiter.
+  function redirectAfterCount(url) {
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      // replace() statt href: der Zurück-Button führt nicht wieder auf /go
+      location.replace(url);
+    }
+    var script = document.getElementById('va-script');
+    if (!script) return go();
+    script.addEventListener('load', function () { setTimeout(go, 50); });
+    script.addEventListener('error', go);
+    setTimeout(go, 600);
   }
 
   function show(name) {

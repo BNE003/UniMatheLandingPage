@@ -13,7 +13,7 @@
       ]
     },
     {
-      "source": "/go",
+      "source": "/go/:quelle*",
       "headers": [
         {
           "key": "Cache-Control",
@@ -27,6 +27,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/go/:quelle",
+      "destination": "/go"
+    },
     {
       "source": "/privacy",
       "destination": "/datenschutz"
